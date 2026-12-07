@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تذكير</title>
+<meta name="description" content="تذكير: أذكار بالصوت، تذكير متكرر، وسبحة إلكترونية">
+<meta name="theme-color" content="#0b2f24">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تذكير">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <h1>تذكير</h1>
+  </div>
+  <p class="tagline">ذِكرٌ يطمئن القلب</p>
+</header>
+
+<main>
+
+  <section class="card dhikr-card" aria-labelledby="dhikr-heading">
+    <h2 id="dhikr-heading" class="visually-hidden">الذكر الحالي</h2>
+    <p class="dhikr-text" id="dhikrText">لا إله إلا الله وحده لا شريك له</p>
+    <div class="play-row">
+      <button id="playBtn" class="play-btn" type="button" aria-label="تشغيل الذكر">
+        <svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <svg class="ico ico-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>
+      </button>
+      <span class="play-label" id="playLabel">اسمع الذكر</span>
+    </div>
+
+    <div class="picker" role="group" aria-label="اختر الذكر">
+      <button class="chip dhikr-pick is-on" type="button" data-dhikr="1">لا إله إلا الله</button>
+      <button class="chip dhikr-pick" type="button" data-dhikr="2">سبحان الله وبحمده</button>
+    </div>
+  </section>
+
+  <section class="card repeat-card" aria-labelledby="repeat-heading">
+    <div class="row">
+      <div>
+        <h2 id="repeat-heading">التذكير المتكرر</h2>
+        <p class="hint" id="repeatHint">يشتغل والتطبيق مفتوح على الشاشة</p>
+      </div>
+      <button id="repeatToggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="تشغيل التذكير المتكرر">
+        <span class="knob"></span>
+      </button>
+    </div>
+
+    <div class="intervals" role="group" aria-label="كل قد إيه">
+      <button class="chip int-chip" type="button" data-min="5">5 دقايق</button>
+      <button class="chip int-chip" type="button" data-min="15">15 دقيقة</button>
+      <button class="chip int-chip is-on" type="button" data-min="30">30 دقيقة</button>
+      <button class="chip int-chip" type="button" data-min="60">ساعة</button>
+    </div>
+
+    <p class="next-line off" id="nextLine" aria-live="polite">التذكير المتكرر مقفول</p>
+  </section>
+
+  <section class="card counter-card" aria-labelledby="counter-heading">
+    <div class="row">
+      <h2 id="counter-heading">التسبيح</h2>
+      <button id="resetBtn" class="link-btn" type="button">تصفير</button>
+    </div>
+    <button id="counterBtn" class="counter" type="button" aria-label="اضغط للتسبيح">
+      <span class="counter-num" id="counterNum">0</span>
+      <span class="counter-word">سبحان الله</span>
+    </button>
+    <p class="hint center" id="counterHint">اضغط على الدايرة كل ما تسبّح</p>
+  </section>
+
+  <p class="foot">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</p>
+</main>
+
+<dialog id="resetDialog" class="confirm">
+  <p>تصفير العدّاد؟</p>
+  <p class="confirm-sub">هيبدأ من صفر تاني.</p>
+  <div class="confirm-actions">
+    <button id="resetYes" class="chip danger" type="button">أيوة، صفّر</button>
+    <button id="resetNo" class="chip" type="button">لأ خلاص</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
