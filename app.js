@@ -37,12 +37,17 @@
     resetBtn: document.getElementById('resetBtn'),
     dialog: document.getElementById('resetDialog'),
     resetYes: document.getElementById('resetYes'),
-    resetNo: document.getElementById('resetNo')
+    resetNo: document.getElementById('resetNo'),
+    player: document.getElementById('player'),
+    unlockBtn: document.getElementById('unlockBtn'),
+    audioNote: document.getElementById('audioNote'),
+    volumeNote: document.getElementById('volumeNote'),
+    testBtn: document.getElementById('testBtn')
   };
 
   /* ---------- audio ---------- */
-  var audio = new Audio();
-  audio.preload = 'auto';
+  var player = el.player;
+  var unlocked = false;
 
   function currentDhikr() {
     for (var i = 0; i < DHIKRS.length; i++) if (DHIKRS[i].id === state.dhikr) return DHIKRS[i];
@@ -52,32 +57,113 @@
   function setPlayingUI(on) {
     el.playBtn.classList.toggle('is-playing', on);
     el.playBtn.setAttribute('aria-label', on ? 'إيقاف الذكر' : 'تشغيل الذكر');
-    el.playLabel.textContent = on ? 'شغّال… اضغط توقّف' : 'اسمع الذكر';
+    if (on) el.playLabel.textContent = 'شغّال… اضغط توقّف';
+    else if (unlocked) el.playLabel.textContent = 'اسمع الذكر';
   }
 
-  function playDhikr() {
-    var d = currentDhikr();
-    if (!audio.src || audio.src.indexOf(d.file) === -1) audio.src = d.file;
-    audio.currentTime = 0;
-    var p = audio.play();
-    if (p && p.catch) {
-      p.catch(function () {
-        setPlayingUI(false);
-        el.playLabel.textContent = 'اضغط التشغيل تاني للصوت';
-      });
+  function setUnlocked(on) {
+    unlocked = on;
+    el.unlockBtn.hidden = on;
+    el.volumeNote.hidden = !on;
+    el.testBtn.hidden = !on;
+    if (on) {
+      el.audioNote.textContent = 'الصوت جاهز ✅';
+      el.audioNote.classList.remove('warn');
+      el.playLabel.textContent = 'اسمع الذكر';
+    } else {
+      el.audioNote.textContent = 'محتاج دوسة واحدة بس عشان المتصفح يسمح بالصوت';
+      el.audioNote.classList.remove('warn');
     }
   }
 
-  audio.addEventListener('play', function () { setPlayingUI(true); });
-  audio.addEventListener('pause', function () { setPlayingUI(false); });
-  audio.addEventListener('ended', function () { setPlayingUI(false); });
-  audio.addEventListener('error', function () {
+  function warn(msg) {
+    el.audioNote.textContent = msg;
+    el.audioNote.classList.add('warn');
+    if (!unlocked) el.unlockBtn.hidden = false;
+  }
+
+  function playBeep(onOk, onFail) {
+    var ok = false;
+    var finished = false;
+    function onPlaying() { ok = true; }
+    function end() {
+      if (finished) return;
+      finished = true;
+      player.removeEventListener('playing', onPlaying);
+      player.onended = null;
+      if (ok) { if (onOk) onOk(); } else { if (onFail) onFail(); }
+    }
+    try {
+      player.onended = null;
+      player.pause();
+      player.src = 'beep.wav';
+      player.dataset.kind = 'beep';
+      player.dataset.file = '';
+      player.addEventListener('playing', onPlaying, { once: true });
+      var pr = player.play();
+      if (pr && pr.catch) pr.catch(function () { setTimeout(end, 60); });
+      player.onended = end;
+      setTimeout(end, 2500);
+    } catch (e) { end(); }
+  }
+
+  function playCurrent() {
+    var d = currentDhikr();
+    try {
+      if (player.dataset.kind !== 'dhikr' || player.dataset.file !== d.file) {
+        player.src = d.file;
+        player.dataset.kind = 'dhikr';
+        player.dataset.file = d.file;
+      }
+      if (player.readyState > 0) player.currentTime = 0;
+      var pr = player.play();
+      if (pr && pr.catch) {
+        pr.catch(function () {
+          setPlayingUI(false);
+          setUnlocked(false);
+          warn('الصوت مقفول — دوس على الزر الذهبي «دوس هنا لتشغيل الصوت»');
+        });
+      }
+    } catch (e) {
+      setUnlocked(false);
+      warn('الصوت مقفول — دوس على الزر الذهبي «دوس هنا لتشغيل الصوت»');
+    }
+  }
+
+  function unlock() {
+    playBeep(function () {
+      setUnlocked(true);
+      setTimeout(playCurrent, 140);
+    }, function () {
+      setUnlocked(false);
+      warn('الصوت مقفول — دوس على الزر الذهبي تاني، ولو مفيش صوت زوّد صوت الميديا');
+    });
+  }
+
+  player.addEventListener('play', function () { if (player.dataset.kind === 'dhikr') setPlayingUI(true); });
+  player.addEventListener('pause', function () { setPlayingUI(false); });
+  player.addEventListener('ended', function () {
+    if (player.dataset.kind === 'dhikr') setPlayingUI(false);
+  });
+  player.addEventListener('error', function () {
     setPlayingUI(false);
-    el.playLabel.textContent = 'الصوت مش محمّل — افتح النت مرة واحدة';
+    warn('الملف الصوتي مش محمّل — افتح النت مرة واحدة وشغّل تاني');
+  });
+
+  el.unlockBtn.addEventListener('click', unlock);
+  el.testBtn.addEventListener('click', function () {
+    playBeep(function () {
+      el.audioNote.textContent = 'الصوت جاهز ✅ — لو مش سامع، زوّد صوت الميديا';
+      el.audioNote.classList.remove('warn');
+    }, function () {
+      warn('مفيش صوت — زوّد صوت الميديا من زرار الصوت في الموبايل وجرب تاني');
+    });
   });
 
   el.playBtn.addEventListener('click', function () {
-    if (audio.paused) { playDhikr(); } else { audio.pause(); }
+    if (!unlocked) { unlock(); return; }
+    if (player.paused || player.dataset.kind !== 'dhikr') playCurrent();
+    else player.pause();
   });
 
   /* ---------- dhikr picker ---------- */
@@ -95,12 +181,12 @@
     b.addEventListener('click', function () {
       state.dhikr = Number(b.getAttribute('data-dhikr'));
       save('dhikr', state.dhikr);
-      var wasPlaying = !audio.paused;
-      audio.pause();
-      audio.removeAttribute('src');
-      audio.load();
+      var wasPlaying = !player.paused && player.dataset.kind === 'dhikr';
+      player.pause();
+      player.dataset.kind = '';
+      player.dataset.file = '';
       renderDhikr();
-      if (wasPlaying) playDhikr();
+      if (wasPlaying && unlocked) playCurrent();
     });
   });
 
@@ -109,8 +195,7 @@
 
   function timeLabel(ts) {
     var d = new Date(ts);
-    var h = d.getHours();
-    var m = d.getMinutes();
+    var h = d.getHours(), m = d.getMinutes();
     var suffix = h < 12 ? 'ص' : 'م';
     var h12 = h % 12; if (h12 === 0) h12 = 12;
     return h12 + ':' + two(m) + ' ' + suffix;
@@ -118,9 +203,7 @@
 
   function countdown(ms) {
     var s = Math.max(0, Math.round(ms / 1000));
-    var mm = Math.floor(s / 60);
-    var ss = s % 60;
-    return mm + ':' + two(ss);
+    return Math.floor(s / 60) + ':' + two(s % 60);
   }
 
   function renderRepeat() {
@@ -151,7 +234,7 @@
     save('repeatOn', state.repeatOn);
     if (state.repeatOn) {
       scheduleNext();
-      if (audio.paused) playDhikr();
+      if (!unlocked) unlock();
     } else {
       state.nextAt = 0;
       save('nextAt', 0);
@@ -170,7 +253,7 @@
   setInterval(function () {
     if (!state.repeatOn || !state.nextAt) return;
     if (Date.now() >= state.nextAt) {
-      playDhikr();
+      playCurrent();
       scheduleNext();
       if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
     } else {
@@ -180,7 +263,7 @@
 
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && state.repeatOn && state.nextAt && Date.now() >= state.nextAt) {
-      playDhikr();
+      playCurrent();
       scheduleNext();
     }
   });
@@ -220,6 +303,7 @@
   /* ---------- boot ---------- */
   renderDhikr();
   renderCount();
+  setUnlocked(false);
   if (state.repeatOn) {
     if (!state.nextAt || state.nextAt < Date.now() - 12 * 3600 * 1000) scheduleNext();
     else renderRepeat();
