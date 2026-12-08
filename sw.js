@@ -1,4 +1,4 @@
-var CACHE = 'tadhkir-v1';
+var CACHE = 'tadhkir-v2';
 var ASSETS = [
   './',
   'index.html',
@@ -8,6 +8,7 @@ var ASSETS = [
   'icon-192.png',
   'icon-512.png',
   'icon-180.png',
+  'beep.wav',
   'dhikr-1.mp3',
   'dhikr-2.mp3'
 ];
@@ -35,6 +36,17 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   if (new URL(req.url).origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put('index.html', copy); });
+        return res;
+      }).catch(function () { return caches.match('index.html'); })
+    );
+    return;
+  }
 
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
