@@ -38,6 +38,14 @@
       <span class="play-label" id="playLabel">اسمع الذكر</span>
     </div>
 
+    <button id="unlockBtn" class="unlock-btn" type="button">
+      <span class="unlock-ico" aria-hidden="true">🔊</span>
+      دوس هنا لتشغيل الصوت
+    </button>
+    <p class="audio-note" id="audioNote">محتاج دوسة واحدة بس عشان المتصفح يسمح بالصوت</p>
+    <p class="audio-note vol" id="volumeNote" hidden>مش سامع صوت؟ زوّد صوت الميديا من زرار الصوت في الموبايل</p>
+    <button id="testBtn" class="link-btn center" type="button" hidden>جرّب الصوت تاني</button>
+
     <div class="picker" role="group" aria-label="اختر الذكر">
       <button class="chip dhikr-pick is-on" type="button" data-dhikr="1">لا إله إلا الله</button>
       <button class="chip dhikr-pick" type="button" data-dhikr="2">سبحان الله وبحمده</button>
@@ -89,6 +97,7 @@
   </div>
 </dialog>
 
+<audio id="player" preload="auto" playsinline></audio>
 <script src="app.js"></script>
 </body>
 </html>
